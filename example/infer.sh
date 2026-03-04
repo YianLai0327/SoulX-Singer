@@ -8,12 +8,32 @@ export PYTHONPATH=$root_dir:$PYTHONPATH
 
 model_path=pretrained_models/SoulX-Singer/model.pt
 config=soulxsinger/config/soulxsinger.yaml
-prompt_wav_path=example/audio/zh_prompt.mp3
-prompt_metadata_path=example/audio/zh_prompt.json
-target_metadata_path=example/audio/music.json
 phoneset_path=soulxsinger/utils/phoneme/phone_set.json
-save_dir=example/generated/music
 control=score  # melody or score
+
+# language
+language=Mandarin
+
+# reference singer audio prompt
+prompt_wav_path=example/audio/zh_prompt.mp3
+
+# metadata of audio prompt (need to generate by preprocess.sh first) 
+prompt_metadata_path=example/audio/zh_prompt.json
+
+# target midi
+target_midi_path=path/to/your.mid
+
+# metadata of target midi
+target_metadata_path=parh/to/target/metadata.json
+
+# output path
+save_dir=example/generated/music
+
+python -m preprocess.tools.midi_parser \
+      --midi2meta \
+      --midi $target_midi_path \
+      --meta $target_metadata_path  \
+      --language $language
 
 python -m cli.inference \
     --device cuda \

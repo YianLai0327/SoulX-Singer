@@ -456,17 +456,24 @@ def midi2notes(midi_path: str) -> List[Note]:
         if dur_s <= 0:
             continue
 
-        lyric = n.get("lyric", "")
+        lyric = n.get("lyric", "").rstrip(".,!?;")
         # SoulX-Singer convention mapping from lyric token to note_type/text.
+        # "-" and "*" both denote intra-syllabic continuation (slur, note_type=3).
         if not lyric:
             note_type = 2
             text = "啦"
         elif lyric == "<SP>":
             note_type = 1
             text = "<SP>"
-        elif lyric == "-":
+        elif lyric in ("-", "*"):
             note_type = 3
-            text = raw_notes[idx - 1].get("lyric", "-") if idx > 0 else "-"
+            # Look back through consecutive slurs to find the originating syllable.
+            text = lyric  # fallback
+            for prev_idx in range(idx - 1, -1, -1):
+                prev_lyric = raw_notes[prev_idx].get("lyric", "").rstrip(".,!?;")
+                if prev_lyric and prev_lyric not in ("-", "*"):
+                    text = prev_lyric
+                    break
         else:
             note_type = 2
             text = lyric
